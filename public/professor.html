@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Painel do Professor · Arquivo pH</title>
+<style>
+:root{color-scheme:light;--bg:#f7f3fb;--s1:#fff;--s2:#efe8f8;--line:#d9cfe8;--fg:#241a33;--muted:#6a5d80;--accent:#6d3fc0;--gold:#e0b100;--silver:#a7adb8;--bronze:#c27a3a;
+  --text:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--text);font-size:15px;line-height:1.5;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:1000px;margin:0 auto;padding:24px 16px 60px}
+h1{font-size:24px;margin:0 0 4px}
+.muted{color:var(--muted)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:18px}
+input[type=password]{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--s1);color:var(--fg);border-radius:10px;padding:9px 16px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:#b3261e;border-color:#e6b8b3}
+.btn:disabled{opacity:.5;cursor:default}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.tabs{display:flex;gap:6px}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.err{color:#b3261e;font-weight:600;margin-top:10px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+td.num,th.num{text-align:right;font-family:var(--mono);white-space:nowrap}
+tr.extra td{color:var(--muted);background:#faf8fd}
+.tag{font-size:11px;background:var(--s2);border-radius:99px;padding:2px 8px;margin-left:6px}
+/* pódio */
+.stage{position:relative;min-height:520px;display:flex;flex-direction:column;align-items:center}
+.announce{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.announce .big{font-size:clamp(28px,6vw,52px);font-weight:800}
+.announce .count{font-size:clamp(70px,16vw,140px);font-weight:800;color:var(--accent);line-height:1;font-family:var(--mono)}
+.podium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;align-items:end;width:100%;max-width:820px;margin-top:10px}
+.col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;min-width:0}
+.who{width:100%;text-align:center;padding:10px 8px;opacity:0;transform:translateY(24px) scale(.9);transition:all .7s cubic-bezier(.2,.9,.3,1.2);min-height:120px;display:flex;flex-direction:column;justify-content:flex-end;gap:2px}
+.who .g{font-size:clamp(16px,3vw,24px);font-weight:800;overflow-wrap:anywhere}
+.who .n{font-size:13px;color:var(--muted)}
+.who .t{font-family:var(--mono);font-weight:700;font-size:clamp(14px,2.4vw,20px)}
+.who .d{font-size:12px;color:var(--muted)}
+.block{width:100%;border-radius:14px 14px 0 0;display:grid;place-items:center;font-size:clamp(36px,8vw,64px);font-weight:800;color:#fff;transition:filter .7s,opacity .7s;filter:grayscale(1);opacity:.35}
+.col.on .who{opacity:1;transform:none}
+.col.on .block{filter:none;opacity:1}
+.c1 .block{height:230px;background:linear-gradient(var(--gold),#b88f00)}
+.c2 .block{height:170px;background:linear-gradient(var(--silver),#838a96)}
+.c3 .block{height:120px;background:linear-gradient(var(--bronze),#98592a)}
+.c1.on .who{transform:scale(1.08)}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:18px 0}
+.rest{width:100%;max-width:820px;margin-top:18px}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="login" class="card" style="max-width:420px;margin:60px auto 0">
+    <h1>Painel do Professor</h1>
+    <p class="muted">Arquivo pH: Caso Secreto. Digite a senha do professor.</p>
+    <form id="loginForm">
+      <input id="pw" type="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha do professor">
+      <div style="margin-top:12px"><button class="btn primary" type="submit">Entrar</button></div>
+      <div id="loginErr" class="err" role="alert"></div>
+    </form>
+  </section>
+
+  <!-- PAINEL -->
+  <section id="panel" hidden>
+    <div class="top">
+      <div>
+        <h1>Painel do Professor</h1>
+        <div class="muted" id="count"></div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="btn" role="tab" id="tabRep" aria-selected="true" type="button">Relatórios</button>
+        <button class="btn" role="tab" id="tabPod" aria-selected="false" type="button">Pódio</button>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn" id="refresh" type="button">Atualizar</button>
+        <button class="btn danger" id="wipe" type="button">Apagar tudo</button>
+      </div>
+    </div>
+
+    <div id="viewRep" class="card">
+      <p class="muted" style="margin-top:0">Pontuação = tempo + 30 s por dica. Menor valor vence. Grupos repetidos (mesmo nome) aparecem em cinza e não entram no pódio.</p>
+      <div class="tablewrap"><table>
+        <thead><tr><th class="num">#</th><th>Grupo</th><th>Integrantes</th><th class="num">Tempo</th><th class="num">Dicas</th><th class="num">Tempo final</th><th class="num">Erros</th><th class="num">Hora</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div id="empty" class="muted" style="padding:16px" hidden>Nenhum grupo terminou ainda.</div>
+    </div>
+
+    <div id="viewPod" class="card" hidden>
+      <div class="stage">
+        <div class="announce" id="announce"><div class="big muted">Pronto para a revelação?</div></div>
+        <div class="podium" id="podium"></div>
+        <div class="controls">
+          <button class="btn primary" id="go" type="button">Começar a revelação</button>
+          <button class="btn" id="again" type="button" hidden>Reiniciar</button>
+          <label class="muted"><input type="checkbox" id="snd" checked> Som</label>
+        </div>
+        <div class="rest" id="rest" hidden></div>
+      </div>
+    </div>
+  </section>
+</div>
+<canvas id="fx" hidden></canvas>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function mmss(ms){var s=Math.max(0,Math.round(ms/1000));var m=Math.floor(s/60);s=s%60;return m+':'+(s<10?'0':'')+s;}
+  var KEY='ph-prof-key', pw=null, items=[], busy=false;
+
+  function api(method){
+    return fetch('/api/ranking',{method:method||'GET',headers:{'x-prof-key':pw}}).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(j){if(!r.ok)throw {status:r.status,msg:j.error||('Erro '+r.status)};return j;});
+    });
+  }
+
+  function load(){
+    return api().then(function(j){items=j.items||[];renderRep();});
+  }
+
+  function renderRep(){
+    var h='';
+    var rank=0;
+    items.forEach(function(it){
+      var pos=it.extra?'–':(++rank);
+      var d=new Date(it.finishedAt);
+      h+='<tr class="'+(it.extra?'extra':'')+'"><td class="num">'+pos+'</td><td><b>'+esc(it.group)+'</b>'+(it.extra?'<span class="tag">tentativa extra</span>':'')+'</td><td>'+esc((it.names||[]).join(', '))+'</td><td class="num">'+mmss(it.timeMs)+'</td><td class="num">'+it.hints+(it.hints?' (+'+(it.hints*30)+'s)':'')+'</td><td class="num"><b>'+mmss(it.scoreMs)+'</b></td><td class="num">'+it.errors+'</td><td class="num">'+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})+'</td></tr>';
+    });
+    $('rows').innerHTML=h;
+    $('empty').hidden=items.length>0;
+    $('count').textContent=rank+' grupo(s) no pódio · '+items.length+' envio(s) no total';
+  }
+
+  function enter(){
+    $('login').hidden=true;$('panel').hidden=false;
+    load().catch(function(){});
+    setInterval(function(){if(!$('viewRep').hidden&&!$('panel').hidden)load().catch(function(){});},15000);
+  }
+
+  $('loginForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    pw=$('pw').value;
+    $('loginErr').textContent='';
+    api().then(function(j){
+      try{sessionStorage.setItem(KEY,pw);}catch(x){}
+      items=j.items||[];enter();renderRep();
+    }).catch(function(err){
+      $('loginErr').textContent=err&&err.msg?err.msg:'Não foi possível conectar.';
+    });
+  });
+  try{var saved=sessionStorage.getItem(KEY);if(saved){pw=saved;api().then(function(j){items=j.items||[];enter();renderRep();}).catch(function(){});}}catch(x){}
+
+  $('refresh').addEventListener('click',function(){load().catch(function(err){alert(err.msg||'Falha ao atualizar');});});
+  $('wipe').addEventListener('click',function(){
+    if(!confirm('Apagar TODOS os resultados enviados? Isso não pode ser desfeito.'))return;
+    api('DELETE').then(function(){items=[];renderRep();resetPodium();}).catch(function(err){alert(err.msg||'Falha ao apagar');});
+  });
+
+  function tab(which){
+    var rep=which==='rep';
+    $('viewRep').hidden=!rep;$('viewPod').hidden=rep;
+    $('tabRep').setAttribute('aria-selected',rep);$('tabPod').setAttribute('aria-selected',!rep);
+    if(!rep){load().then(resetPodium).catch(function(){resetPodium();});}
+  }
+  $('tabRep').addEventListener('click',function(){tab('rep');});
+  $('tabPod').addEventListener('click',function(){tab('pod');});
+
+  /* ---------- som ---------- */
+  var ac=null;
+  function beep(freq,dur,type,vol){
+    if(!$('snd').checked)return;
+    try{
+      ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+      var o=ac.createOscillator(),g=ac.createGain();
+      o.type=type||'sine';o.frequency.value=freq;
+      g.gain.setValueAtTime(vol||.15,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);
+      o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);
+    }catch(x){}
+  }
+  function fanfare(){[523,659,784,1047].forEach(function(f,i){setTimeout(function(){beep(f,.5,'triangle',.18);},i*140);});}
+
+  /* ---------- confete ---------- */
+  var fxRaf=null;
+  function confetti(){
+    var c=$('fx'),x=c.getContext('2d');c.hidden=false;c.width=innerWidth;c.height=innerHeight;
+    var cols=['#6d3fc0','#e0b100','#de2f6a','#3fa39a','#5774c2','#7fb54a'];
+    var ps=[];for(var i=0;i<160;i++)ps.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:Math.random()*2-1,vy:2+Math.random()*4,r:4+Math.random()*6,c:cols[i%cols.length],a:Math.random()*6});
+    var t0=Date.now();cancelAnimationFrame(fxRaf);
+    (function f(){
+      x.clearRect(0,0,c.width,c.height);
+      ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/2,p.r,p.r*.6);x.restore();});
+      if(Date.now()-t0<5000)fxRaf=requestAnimationFrame(f);else{x.clearRect(0,0,c.width,c.height);c.hidden=true;}
+    })();
+  }
+
+  /* ---------- pódio ---------- */
+  var ordinal={1:'1º',2:'2º',3:'3º'};
+  function ranked(){return items.filter(function(i){return !i.extra;});}
+
+  function resetPodium(){
+    busy=false;
+    var r=ranked();
+    $('announce').innerHTML='<div class="big muted">'+(r.length?'Pronto para a revelação?':'Nenhum grupo terminou ainda.')+'</div>';
+    var h='';
+    [2,1,3].forEach(function(p){
+      var it=r[p-1];
+      h+='<div class="col c'+p+'" id="col'+p+'"><div class="who">'+(it?'<div class="g">'+esc(it.group)+'</div><div class="n">'+esc((it.names||[]).join(', '))+'</div><div class="t">'+mmss(it.scoreMs)+'</div><div class="d">'+mmss(it.timeMs)+' + '+it.hints+' dica(s)</div>':'')+'</div><div class="block">'+p+'º</div></div>';
+    });
+    $('podium').innerHTML=h;
+    $('rest').hidden=true;$('rest').innerHTML='';
+    $('go').hidden=false;$('go').disabled=!r.length;$('again').hidden=true;
+  }
+
+  function wait(ms){return new Promise(function(res){setTimeout(res,ms);});}
+
+  async function reveal(p,secs){
+    var it=ranked()[p-1];
+    $('announce').innerHTML='<div class="big">Em '+ordinal[p]+' lugar…</div><div class="count" id="cnt"></div>';
+    for(var s=secs;s>=1;s--){
+      $('cnt').textContent=s;
+      beep(p===1?330+(secs-s)*60:260,.25,'square',.08);
+      await wait(1000);
+    }
+    $('cnt').textContent='';
+    $('announce').innerHTML='<div class="big" style="color:var(--accent)">'+esc(it.group)+'!</div>';
+    $('col'+p).classList.add('on');
+    fanfare();
+    if(p===1)confetti();
+    await wait(p===1?500:1800);
+  }
+
+  $('go').addEventListener('click',async function(){
+    if(busy)return;
+    busy=true;
+    $('go').hidden=true;
+    var r=ranked();
+    // zera o palco antes de revelar (dados mais recentes)
+    var order=[];for(var p=Math.min(3,r.length);p>=1;p--)order.push(p);
+    for(var i=0;i<order.length;i++){
+      await reveal(order[i],order[i]===1?5:3);
+    }
+    var rest=r.slice(3);
+    if(rest.length){
+      var h='<div class="muted" style="margin-bottom:6px">Demais colocações</div><div class="tablewrap"><table><tbody>';
+      rest.forEach(function(it,i){h+='<tr><td class="num">'+(i+4)+'º</td><td><b>'+esc(it.group)+'</b></td><td>'+esc((it.names||[]).join(', '))+'</td><td class="num">'+mmss(it.scoreMs)+'</td></tr>';});
+      h+='</tbody></table></div>';
+      $('rest').innerHTML=h;$('rest').hidden=false;
+    }
+    $('again').hidden=false;busy=false;
+  });
+  $('again').addEventListener('click',function(){load().then(resetPodium).catch(resetPodium);});
+})();
+</script>
+</body>
+</html>
